@@ -2,6 +2,7 @@
 
 import { AltaAI } from "../mentor";
 import { applyAlta } from "@/lib/copiloto/mentor";
+import { IA_KEYS } from "@/lib/copiloto/autoficha";
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -28,7 +29,14 @@ import { todayLocal } from "@/lib/copiloto/today";
 import { buttonClass } from "@/components/ui/primitives";
 import { cn } from "@/components/ui/cn";
 import { useCopiloto } from "../store";
-import { Kpi, LabeledField, ToneAlert, fieldClass, useToast } from "../ui";
+import {
+  Kpi,
+  LabeledField,
+  ToneAlert,
+  fieldClass,
+  useToast,
+  NumInput,
+} from "../ui";
 
 type Form = Omit<QaInput, "costo" | "sug" | "stock" | "tam"> & {
   costo: string;
@@ -118,7 +126,12 @@ export function AltaRapida() {
 
   const save = () => {
     if (!res) return;
-    const p = { ...res.p };
+    const p = {
+      ...res.p,
+      auto: true,
+      manual: [],
+      ia: res.p.ia ?? [],
+    } as Product;
     if (E.gate(p, S.risk).pass && p.etapa === "Investigando")
       p.etapa = "Validado";
     addProduct(p);
@@ -228,32 +241,27 @@ export function AltaRapida() {
             <div className="grid grid-cols-2 gap-3">
               <LabeledField label="Costo proveedor (COP)">
                 {(id) => (
-                  <input
+                  <NumInput
                     id={id}
-                    type="number"
-                    inputMode="numeric"
                     min={0}
                     step={500}
+                    allowEmpty
+                    placeholder="45.000"
                     value={f.costo}
-                    placeholder="45000"
-                    onChange={(e) => set({ costo: e.target.value })}
-                    required
-                    className={cn(fieldClass, "text-right tabular")}
+                    onChange={(n) => set({ costo: n === "" ? "" : String(n) })}
                   />
                 )}
               </LabeledField>
               <LabeledField label="Precio sugerido en Dropi">
                 {(id) => (
-                  <input
+                  <NumInput
                     id={id}
-                    type="number"
-                    inputMode="numeric"
                     min={0}
                     step={1000}
-                    value={f.sug}
+                    allowEmpty
                     placeholder="opcional"
-                    onChange={(e) => set({ sug: e.target.value })}
-                    className={cn(fieldClass, "text-right tabular")}
+                    value={f.sug}
+                    onChange={(n) => set({ sug: n === "" ? "" : String(n) })}
                   />
                 )}
               </LabeledField>
@@ -329,13 +337,13 @@ export function AltaRapida() {
               </LabeledField>
               <LabeledField label="Stock del proveedor">
                 {(id) => (
-                  <input
+                  <NumInput
                     id={id}
-                    type="number"
                     min={0}
+                    step={1}
+                    allowEmpty
                     value={f.stock}
-                    onChange={(e) => set({ stock: e.target.value })}
-                    className={cn(fieldClass, "text-right tabular")}
+                    onChange={(n) => set({ stock: n === "" ? "" : String(n) })}
                   />
                 )}
               </LabeledField>
@@ -521,7 +529,11 @@ export function AltaRapida() {
                   <AltaAI
                     draft={res.p}
                     apply={(j) =>
-                      setRes((x) => (x ? { ...x, p: applyAlta(x.p, j) } : x))
+                      setRes((x) =>
+                        x
+                          ? { ...x, p: { ...applyAlta(x.p, j), ia: IA_KEYS } }
+                          : x,
+                      )
                     }
                   />
                   <button
