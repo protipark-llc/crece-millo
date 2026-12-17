@@ -33,10 +33,11 @@ const TABS = [
 ];
 
 /** Pestañas de la sección Emprendedores (indicador en accent, como en el diseño de Comunidad). */
-export function EntrepreneurTabs({ current }: { current: "muro" | "ruta" | "copiloto" }) {
+export function EntrepreneurTabs({ current, flujos }: { current: "muro" | "ruta" | "copiloto" | "flujos"; flujos?: boolean }) {
+  const tabs = flujos ? [...TABS, { key: "flujos", label: "Flujos", href: "/comunidad/emprendedores/flujos" }] : TABS;
   return (
     <nav aria-label="Secciones de Emprendedores" className="mt-4 mb-5 flex gap-1 overflow-x-auto border-b border-border">
-      {TABS.map((t) => (
+      {tabs.map((t) => (
         <Link
           key={t.key}
           href={t.href}

@@ -21,6 +21,7 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.133.0",
+    "@xyflow/react": "^13.1.0",
     "drizzle-orm": "^0.45.4",
     "lucide-react": "^1.55.0",
     "next": "^15.5.27",
@@ -28,7 +29,8 @@
     "react": "~19.2.0",
     "react-dom": "~19.2.0",
     "server-only": "^0.0.1",
-    "zod": "^4.6.6"
+    "zod": "^4.6.6",
+    "zustand": "^5.1.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",

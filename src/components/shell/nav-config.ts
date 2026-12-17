@@ -46,6 +46,8 @@ export const NAV: NavGroup[] = [
       { key: "en_vivo", href: "/comunidad/en-vivo", label: "En vivo", icon: "Radio" },
       { key: "emprendedores", href: "/comunidad/emprendedores", label: "Emprendedores", icon: "Rocket", exact: true },
       { key: "copiloto", href: "/comunidad/emprendedores/copiloto", label: "Co-Piloto de Negocio", icon: "Gauge" },
+      // Solo aparece en las cuentas con el interruptor FLUJOS_CUENTAS (src/server/sections.ts).
+      { key: "flujos", href: "/comunidad/emprendedores/flujos", label: "Flujos", icon: "Workflow" },
     ],
   },
   {

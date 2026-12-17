@@ -29,6 +29,7 @@ import {
   TrendingUp,
   Trophy,
   Waves,
+  Workflow,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -61,6 +62,7 @@ const ICONS: Record<string, LucideIcon> = {
   TrendingUp,
   Trophy,
   Waves,
+  Workflow,
 };
 
 /** Indicador de carga en el enlace pulsado mientras llega la nueva página. */

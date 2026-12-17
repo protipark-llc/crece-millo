@@ -141,3 +141,70 @@ body {
     animation: cp-flash 700ms var(--ease-enter, ease-out);
   }
 }
+
+/*
+ * Flujos visuales. Dos estados que no existían: desactualizado (morado) y faltan datos (naranja).
+ * Contraste de texto sobre su fondo suave ≥ 4,5:1 en claro y oscuro. Siempre con ícono y palabra.
+ */
+:root {
+  --stale: #65389b;
+  --stale-soft: #f0e9f8;
+  --missing: #9c3f08;
+  --missing-soft: #fcebdf;
+}
+[data-theme="dark"] {
+  --stale: #c9aef2;
+  --stale-soft: #2b1e40;
+  --missing: #f7aa74;
+  --missing-soft: #3b2213;
+}
+@theme inline {
+  --color-stale: var(--stale);
+  --color-stale-soft: var(--stale-soft);
+  --color-missing: var(--missing);
+  --color-missing-soft: var(--missing-soft);
+}
+/* El editor usa todo el ancho de la ventana. */
+main:has([data-lienzo]) > div {
+  max-width: none;
+}
+.lienzo {
+  --xy-background-color: var(--bg);
+  --xy-background-pattern-color: var(--border-strong);
+  --xy-edge-stroke: var(--chart-axis);
+  --xy-edge-stroke-width: 2;
+  --xy-edge-stroke-selected: var(--focus);
+  --xy-connectionline-stroke: var(--focus);
+  --xy-connectionline-stroke-width: 2;
+  --xy-minimap-background-color: var(--surface);
+  --xy-minimap-mask-background-color: color-mix(in srgb, var(--surface-3) 75%, transparent);
+  --xy-handle-background-color: var(--surface);
+  --xy-selection-background-color: var(--info-soft);
+  --xy-selection-border: 1px solid var(--focus);
+}
+.lienzo .react-flow__node:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-lg);
+}
+.lienzo .react-flow__handle {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--control-border);
+  background: var(--surface);
+}
+.lienzo .react-flow__handle:hover,
+.lienzo .react-flow__handle.connectingto {
+  border-color: var(--focus);
+  background: var(--info-soft);
+}
+.lienzo .react-flow__edge.camino-activo .react-flow__edge-path {
+  stroke: var(--info);
+  stroke-width: 3;
+}
+.lienzo .react-flow__attribution {
+  background: transparent;
+}
+.lienzo .react-flow__attribution a {
+  color: var(--muted);
+}

@@ -43,6 +43,7 @@ Revisa los precios vigentes en cada sitio antes de pasar a producción.
    | `MIGRATION_DATABASE_URL` | cadena del *Session pooler* (5432) |
    | `DATABASE_CA_CERT` | contenido completo del certificado `.crt` (da igual si se pierden los saltos de línea al pegar) |
    | `MIGRATE_ON_BUILD` | `true` |
+   | `FLUJOS_CUENTAS` | opcional, solo en **Production**: correos (separados por coma) que ven la sección Flujos, o `todas`. Vuelve a desplegar después de cambiarla |
    | `BOOTSTRAP_USER_EMAIL` | correo de la cuenta inicial, p. ej. `ceo@protipark.com` |
    | `BOOTSTRAP_USER_PASSWORD` | contraseña **temporal** de esa cuenta |
    | `BOOTSTRAP_USER_NAME` | nombre visible (opcional), p. ej. `CEO Protipark` |
