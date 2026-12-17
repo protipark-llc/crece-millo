@@ -34,6 +34,14 @@ export async function GET() {
       courseEnrollments: await tx.select().from(s.courseEnrollments).where(eq(s.courseEnrollments.userId, user.id)),
       lessonProgress: await tx.select().from(s.lessonProgress).where(eq(s.lessonProgress.userId, user.id)),
       auditLog: await tx.select().from(s.auditLog).where(eq(s.auditLog.userId, user.id)),
+      flujos: {
+        marcas: await tx.select().from(s.flujoMarcas).where(eq(s.flujoMarcas.userId, user.id)),
+        flujos: await tx.select().from(s.flujos).where(eq(s.flujos.userId, user.id)),
+        versiones: await tx.select().from(s.flujoVersiones).where(eq(s.flujoVersiones.userId, user.id)),
+        corridas: await tx.select().from(s.flujoCorridas).where(eq(s.flujoCorridas.userId, user.id)),
+        pasos: await tx.select().from(s.flujoPasos).where(eq(s.flujoPasos.userId, user.id)),
+        aprobaciones: await tx.select().from(s.flujoAprobaciones).where(eq(s.flujoAprobaciones.userId, user.id)),
+      },
       copiloto: {
         settings: await tx.select().from(s.copilotoSettings).where(eq(s.copilotoSettings.userId, user.id)),
         products: await tx.select().from(s.copilotoProducts).where(eq(s.copilotoProducts.userId, user.id)),

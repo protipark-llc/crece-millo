@@ -833,6 +833,138 @@ export const copilotoMentorUso = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.dia] }), check("copiloto_mentor_uso_values", sql`${t.usos} >= 0`)],
 );
 
+/* ───────────── Flujos visuales de dropshipping ─────────────
+ * Solo tablas nuevas: el proveedor usa los productos del Co-Piloto (copiloto_products).
+ */
+
+const dueno = () =>
+  uuid("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" });
+
+/** Marcas por versión: cada cambio agrega una fila y la vigente es la de número más alto. */
+export const flujoMarcas = pgTable(
+  "flujo_marcas",
+  {
+    userId: dueno(),
+    id: text("id").notNull(),
+    version: integer("version").notNull(),
+    datos: jsonb("datos").$type<Record<string, unknown>>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.id, t.version] }),
+    check("flujo_marcas_values", sql`char_length(${t.id}) BETWEEN 1 AND 64 AND ${t.version} > 0 AND jsonb_typeof(${t.datos}) = 'object'`),
+  ],
+);
+
+export const flujos = pgTable(
+  "flujos",
+  {
+    userId: dueno(),
+    id: text("id").notNull(),
+    nombre: text("nombre").notNull(),
+    /** Borrador que se edita: { nodos, conexiones }. */
+    documento: jsonb("documento").$type<Record<string, unknown>>().notNull(),
+    /** Sube con cada guardado: evita que dos pestañas se pisen. */
+    revision: integer("revision").notNull().default(1),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.id] }),
+    check("flujos_values", sql`char_length(${t.id}) BETWEEN 1 AND 64 AND char_length(${t.nombre}) BETWEEN 1 AND 120 AND jsonb_typeof(${t.documento}) = 'object'`),
+  ],
+);
+
+/** Fotos del flujo: se crea una cada vez que se corre con cambios o al guardarla a mano. */
+export const flujoVersiones = pgTable(
+  "flujo_versiones",
+  {
+    userId: dueno(),
+    flujoId: text("flujo_id").notNull(),
+    version: integer("version").notNull(),
+    documento: jsonb("documento").$type<Record<string, unknown>>().notNull(),
+    nota: text("nota").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.flujoId, t.version] }),
+    foreignKey({ name: "flujo_versiones_flujo_fk", columns: [t.userId, t.flujoId], foreignColumns: [flujos.userId, flujos.id] }).onDelete("cascade"),
+  ],
+);
+
+/** Cada Play. */
+export const flujoCorridas = pgTable(
+  "flujo_corridas",
+  {
+    userId: dueno(),
+    id: uuid("id").notNull().defaultRandom(),
+    flujoId: text("flujo_id").notNull(),
+    version: integer("version").notNull(),
+    alcance: text("alcance").notNull(),
+    nodoId: text("nodo_id"),
+    estado: text("estado").notNull().default("en_curso"),
+    createdAt: createdAt(),
+    terminadaEl: timestamp("terminada_el", { withTimezone: true }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.id] }),
+    foreignKey({ name: "flujo_corridas_flujo_fk", columns: [t.userId, t.flujoId], foreignColumns: [flujos.userId, flujos.id] }).onDelete("cascade"),
+    index("flujo_corridas_flujo_idx").on(t.userId, t.flujoId, t.createdAt),
+    check("flujo_corridas_values", sql`${t.alcance} IN ('todo', 'desde', 'nodo', 'aprobacion') AND ${t.estado} IN ('en_curso', 'terminada', 'detenida')`),
+  ],
+);
+
+/** Resultado de un bloque en una ejecución. El último por bloque es el que muestra el lienzo. */
+export const flujoPasos = pgTable(
+  "flujo_pasos",
+  {
+    userId: dueno(),
+    id: bigserial("id", { mode: "number" }).notNull(),
+    flujoId: text("flujo_id").notNull(),
+    corridaId: uuid("corrida_id").notNull(),
+    nodoId: text("nodo_id").notNull(),
+    tipo: text("tipo").notNull(),
+    estado: text("estado").notNull(),
+    huella: text("huella").notNull(),
+    entradas: jsonb("entradas").$type<Record<string, unknown>>().notNull(),
+    config: jsonb("config").$type<Record<string, unknown>>().notNull(),
+    salida: jsonb("salida").$type<Record<string, unknown>>().notNull(),
+    /** Modelo de IA y costo en millonésimas de dólar (0: ningún bloque de esta fase usa IA). */
+    modelo: text("modelo"),
+    costoMicroUsd: integer("costo_micro_usd").notNull().default(0),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.id] }),
+    foreignKey({ name: "flujo_pasos_corrida_fk", columns: [t.userId, t.corridaId], foreignColumns: [flujoCorridas.userId, flujoCorridas.id] }).onDelete("cascade"),
+    index("flujo_pasos_nodo_idx").on(t.userId, t.flujoId, t.nodoId, t.id),
+    check("flujo_pasos_values", sql`${t.estado} IN ('listo', 'revision', 'faltan_datos', 'bloqueado', 'error', 'omitido') AND ${t.costoMicroUsd} >= 0`),
+  ],
+);
+
+/** Decisiones. Valen solo para la huella exacta que se aprobó. */
+export const flujoAprobaciones = pgTable(
+  "flujo_aprobaciones",
+  {
+    userId: dueno(),
+    id: bigserial("id", { mode: "number" }).notNull(),
+    flujoId: text("flujo_id").notNull(),
+    nodoId: text("nodo_id").notNull(),
+    huella: text("huella").notNull(),
+    decision: text("decision").notNull(),
+    nota: text("nota").notNull().default(""),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.id] }),
+    foreignKey({ name: "flujo_aprobaciones_flujo_fk", columns: [t.userId, t.flujoId], foreignColumns: [flujos.userId, flujos.id] }).onDelete("cascade"),
+    index("flujo_aprobaciones_nodo_idx").on(t.userId, t.flujoId, t.nodoId, t.id),
+    check("flujo_aprobaciones_values", sql`${t.decision} IN ('aprobada', 'rechazada')`),
+  ],
+);
+
 export const RLS_TABLES = [
   "user_settings",
   "accounts",

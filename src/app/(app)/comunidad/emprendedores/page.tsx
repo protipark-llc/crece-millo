@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Calculator, FlaskConical, Route, Wallet } from "lucide-react";
 import { loadForUser } from "@/server/action-utils";
+import { flujosActivos } from "@/server/flujos-acceso";
 import { loadState } from "@/server/services/copiloto";
 import { E } from "@/lib/copiloto/engine";
 import { activeProduct, verdictTone } from "@/lib/copiloto/logic";
@@ -31,7 +32,7 @@ export default async function EntrepreneursPage() {
         </div>
         <AvatarStack initials={SAMPLE_COMMUNITY.avatars} label={<>Comunidad en preparación</>} />
       </header>
-      <EntrepreneurTabs current="muro" />
+      <EntrepreneurTabs current="muro" flujos={await flujosActivos()} />
       <div className="grid gap-5 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-4">
           <PreviewNotice what="El muro de Emprendedores todavía no está abierto" />

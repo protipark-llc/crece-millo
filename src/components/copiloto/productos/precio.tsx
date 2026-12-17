@@ -17,6 +17,7 @@ import {
   type Pricing,
 } from "@/lib/copiloto/engine";
 import { activeProduct, pcQ } from "@/lib/copiloto/logic";
+import type { Product } from "@/lib/copiloto/state";
 import { fijar } from "@/lib/copiloto/autoficha";
 import {
   PC_PCT,
@@ -50,6 +51,36 @@ const card = "rounded-lg border border-border bg-surface p-4 sm:p-5";
 const th =
   "border-b border-border px-3 py-2 text-xs font-medium whitespace-nowrap text-muted";
 const td = "border-b border-border px-3 py-2 whitespace-nowrap tabular";
+
+/** Si un flujo aprobó el precio con la fórmula de la marca, ese manda; aquí solo se avisa la diferencia. */
+function PrecioDelFlujo({
+  p,
+  rec,
+  money,
+}: {
+  p: Product;
+  rec: number | null;
+  money: (n: number) => string;
+}) {
+  const f = p.precioFlujo as
+    { precio: number; costo: number; fecha: string } | undefined;
+  if (!f || !(f.precio > 0)) return null;
+  if (f.costo !== p.costo)
+    return (
+      <ToneAlert tone="a" title={`Precio aprobado en tu flujo: ${money(f.precio)}`}>
+        Lo aprobaste con un costo de {money(f.costo)} y hoy cuesta{" "}
+        {money(p.costo)}. Vuelve a correr el flujo antes de usarlo.
+      </ToneAlert>
+    );
+  return (
+    <ToneAlert tone="b" title={`Precio aprobado en tu flujo: ${money(f.precio)}`}>
+      Sale de la fórmula de tu marca y es el principal.
+      {rec && rec !== f.precio
+        ? ` Esta calculadora recomienda ${money(rec)} porque usa otros supuestos: tómalo solo como comparación.`
+        : ""}
+    </ToneAlert>
+  );
+}
 
 /** Precio y margen (pd-precio, L268–287; renderPricing, L800–848). */
 export function Precio() {
@@ -100,6 +131,8 @@ export function Precio() {
         total al mes <strong>sin bajar del margen saludable</strong>, porque esa
         utilidad es la que reinviertes para crecer de forma compuesta.
       </ToneAlert>
+
+      <PrecioDelFlujo p={p} rec={R.rec} money={fmt.money} />
 
       <section
         aria-labelledby="rec-t"

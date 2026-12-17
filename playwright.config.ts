@@ -58,6 +58,7 @@ export default defineConfig({
       env: {
         DATABASE_URL: DB,
         SESSION_COOKIE_SECURE: "false",
+        FLUJOS_CUENTAS: "todas",
         ANTHROPIC_API_KEY: "clave-de-prueba",
         ANTHROPIC_BASE_URL: "http://localhost:3299",
       },
